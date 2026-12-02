@@ -19,7 +19,7 @@
     "forecast",
     "denmark"
   ],
-  "icon": "./icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://github.com/johanschnor/cashfloow/blob/main/plugin/README.md",
   "supportUrl": "https://github.com/johanschnor/cashfloow/issues",
   "privacyPolicyUrl": "https://github.com/johanschnor/cashfloow/blob/main/plugin/README.md#privacy",
