@@ -1,7 +1,7 @@
 {
   "cashfloow": {
-    "command": "npx",
-    "args": ["-y", "cashfloow@1.1.3"],
+    "command": "node",
+    "args": ["${CLAUDE_PLUGIN_ROOT}/server/mcp-server.mjs"],
     "env": {
       "ECONOMIC_APP_SECRET_TOKEN": "${user_config.app_secret_token}",
       "ECONOMIC_AGREEMENT_GRANT_TOKEN": "${user_config.agreement_grant_token}",

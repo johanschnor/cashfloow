@@ -19,7 +19,7 @@ Requires Node.js 18 or newer.
 
 ## What this plugin runs, sends and fetches
 
-- **Runs:** one local MCP server, started with `npx -y cashfloow@1.1.3`. npx downloads that exact version of the [cashfloow](https://www.npmjs.com/package/cashfloow) package from npm the first time. Its source is this repository, under `lib/` and `mcp-server.js`, unminified.
+- **Runs:** one local MCP server, `node ${CLAUDE_PLUGIN_ROOT}/server/mcp-server.mjs`. Everything it runs is inside this plugin and readable: Cashfloow's own code in `server/` (the same as `lib/` and `mcp-server.js` in this repository) and the files it uses from its dependencies in `server/vendor/`, each with its licence: the MCP SDK, zod, zod-to-json-schema, ajv, ajv-formats, fast-uri, fast-deep-equal and json-schema-traverse. They are copied unchanged from npm except for their import paths (`scripts/build-plugin.mjs`). Nothing is downloaded or installed.
 - **Fetches:** bookkeeping data (customers, suppliers, invoices, entries, products) from e-conomic's REST API at `https://restapi.e-conomic.com`, with your two tokens. Only GET requests: nothing is ever written to e-conomic.
 - **Sends:** nothing anywhere else. The analyses are computed on your computer and returned to Claude as tool results. There is no Cashfloow server, account, telemetry or analytics.
 
