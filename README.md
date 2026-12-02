@@ -18,6 +18,13 @@ Not affiliated with, endorsed by or developed by e-conomic or Visma.
 
 **Claude Desktop, easiest:** Download `cashfloow-<version>.mcpb` from [Releases](https://github.com/johanschnor/cashfloow/releases/latest) and double-click it (or Settings → Extensions → Advanced settings → Install Extension). Claude Desktop shows fields for your e-conomic tokens and an **English** checkbox. Leave the tokens empty to try with sample data. Nothing else to install.
 
+**Claude Code and Cowork, as a plugin:** Needs Node.js 18 or later. Run these two commands; Claude asks for your e-conomic tokens and the English option.
+
+```
+/plugin marketplace add johanschnor/cashfloow
+/plugin install cashfloow@cashfloow
+```
+
 **Claude Desktop, manually:** Needs [Node.js](https://nodejs.org) 18 or later. Add under `mcpServers` in `claude_desktop_config.json` (Settings → Developer → Edit Config):
 
 ```json

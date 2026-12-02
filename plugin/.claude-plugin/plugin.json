@@ -45,11 +45,5 @@
       "default": false,
       "required": false
     }
-  },
-  "network": {
-    "hosts": [
-      "registry.npmjs.org",
-      "restapi.e-conomic.com"
-    ]
   }
 }

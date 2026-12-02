@@ -1,0 +1,17 @@
+{
+  "name": "cashfloow",
+  "owner": {
+    "name": "Johan Schnor",
+    "url": "https://johanschnor.github.io"
+  },
+  "metadata": {
+    "description": "Cashfloow: cash flow, receivables, sales and stock analyses from e-conomic for Claude."
+  },
+  "plugins": [
+    {
+      "name": "cashfloow",
+      "source": "./plugin",
+      "description": "Finished analyses of cash flow, receivables, sales and stock from e-conomic, in English or Danish. Free, local and read-only."
+    }
+  ]
+}

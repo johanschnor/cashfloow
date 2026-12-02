@@ -8,6 +8,13 @@ Not affiliated with, endorsed by or developed by e-conomic or Visma.
 
 Leave both tokens empty to try everything on a made-up sample company and on e-conomic's public demo account. For your own company, create an app at [e-conomic.com/developer](https://www.e-conomic.com/developer) and enter its AppSecretToken, then approve the app in your e-conomic and enter the AgreementGrantToken. Turn on *English* for English tool names and answers; off is Danish.
 
+Install in Claude Code or Cowork:
+
+```
+/plugin marketplace add johanschnor/cashfloow
+/plugin install cashfloow@cashfloow
+```
+
 Requires Node.js 18 or newer.
 
 ## What this plugin runs, sends and fetches
