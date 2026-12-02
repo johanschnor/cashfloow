@@ -1,0 +1,55 @@
+{
+  "name": "cashfloow",
+  "displayName": "Cashfloow",
+  "version": "1.1.3",
+  "description": "Finished analyses of cash flow, receivables, sales and stock from e-conomic, in English or Danish. Free, local and read-only.",
+  "author": {
+    "name": "Johan Schnor",
+    "url": "https://johanschnor.github.io"
+  },
+  "homepage": "https://github.com/johanschnor/cashfloow",
+  "repository": "https://github.com/johanschnor/cashfloow",
+  "license": "MIT",
+  "keywords": [
+    "e-conomic",
+    "accounting",
+    "cash flow",
+    "receivables",
+    "inventory",
+    "forecast",
+    "denmark"
+  ],
+  "icon": "./icon.png",
+  "documentationUrl": "https://github.com/johanschnor/cashfloow/blob/main/plugin/README.md",
+  "supportUrl": "https://github.com/johanschnor/cashfloow/issues",
+  "privacyPolicyUrl": "https://github.com/johanschnor/cashfloow/blob/main/plugin/README.md#privacy",
+  "userConfig": {
+    "app_secret_token": {
+      "type": "string",
+      "title": "e-conomic AppSecretToken",
+      "description": "From your app at e-conomic.com/developer. Leave empty to try with sample data and e-conomic's demo account.",
+      "sensitive": true,
+      "required": false
+    },
+    "agreement_grant_token": {
+      "type": "string",
+      "title": "e-conomic AgreementGrantToken",
+      "description": "You get it when you approve the app's access in your e-conomic. Leave empty for the demo account.",
+      "sensitive": true,
+      "required": false
+    },
+    "english": {
+      "type": "boolean",
+      "title": "English",
+      "description": "Tools and answers in English. Off = Danish.",
+      "default": false,
+      "required": false
+    }
+  },
+  "network": {
+    "hosts": [
+      "registry.npmjs.org",
+      "restapi.e-conomic.com"
+    ]
+  }
+}

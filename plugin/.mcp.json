@@ -1,0 +1,11 @@
+{
+  "cashfloow": {
+    "command": "npx",
+    "args": ["-y", "cashfloow@1.1.3"],
+    "env": {
+      "ECONOMIC_APP_SECRET_TOKEN": "${user_config.app_secret_token}",
+      "ECONOMIC_AGREEMENT_GRANT_TOKEN": "${user_config.agreement_grant_token}",
+      "CASHFLOOW_LANG": "${user_config.english}"
+    }
+  }
+}
