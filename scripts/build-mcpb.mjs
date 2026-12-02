@@ -18,7 +18,7 @@ const mcpb = path.join(root, "node_modules", ".bin", "mcpb");
 fs.rmSync(stage, { recursive: true, force: true });
 fs.mkdirSync(stage, { recursive: true });
 fs.mkdirSync(dist, { recursive: true });
-for (const f of ["mcp-server.js", "lib", "package.json", "package-lock.json", "LICENSE", "README.md"]) {
+for (const f of ["mcp-server.js", "lib", "package.json", "package-lock.json", "LICENSE", "README.md", "icon.png"]) {
   fs.cpSync(path.join(root, f), path.join(stage, f), { recursive: true });
 }
 execFileSync("npm", ["ci", "--omit=dev", "--ignore-scripts", "--no-audit", "--no-fund"], { cwd: stage, stdio: "inherit" });
