@@ -25,12 +25,17 @@ const tokens = {
   agreementGrantToken: token(process.env.ECONOMIC_AGREEMENT_GRANT_TOKEN),
 };
 
+// The sample company is made up as of today, so its numbers change from day to day. CASHFLOOW_SAMPLE_DATE=YYYY-MM-DD
+// makes it as of that day instead (the tests use it, so their expected answers hold every day).
+const sampleDate = /^\d{4}-\d{2}-\d{2}$/.test(process.env.CASHFLOOW_SAMPLE_DATE || "") ? process.env.CASHFLOOW_SAMPLE_DATE : null;
+
 const cache = new Map(); // kilde -> { at, result }
 async function getAnalysis(kilde = "eksempel") {
   const hit = cache.get(kilde);
   if (hit && Date.now() - hit.at < 10 * 60 * 1000) return hit.result;
-  const data = kilde === "e-conomic" ? await loadFromEconomic(tokens) : loadSample();
-  const result = analyze(data);
+  const sample = kilde !== "e-conomic";
+  const data = sample ? loadSample(sampleDate ? new Date(sampleDate + "T00:00:00Z") : undefined) : await loadFromEconomic(tokens);
+  const result = analyze(data, sample && sampleDate ? sampleDate : undefined);
   Object.defineProperty(result, "_data", { value: data }); // kept for the forecast, not serialised
   cache.set(kilde, { at: Date.now(), result });
   return result;
@@ -48,7 +53,7 @@ async function loadInventory(kilde, analysis) {
 
 // Freight tools run on a made-up webshop: they show what freight data can answer.
 let shop;
-const getFragt = (returnCost = 250) => analyzeFragt((shop ||= loadSampleShop()), { returnCost });
+const getFragt = (returnCost = 250) => analyzeFragt((shop ||= loadSampleShop(sampleDate ? new Date(sampleDate + "T00:00:00Z") : undefined)), { returnCost });
 
 const server = createServer({ getAnalysis, getFragt, loadInventory });
 

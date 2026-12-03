@@ -11,7 +11,9 @@ let failures = 0;
 const ok = (cond, msg) => { console.log((cond ? "OK  " : "FAIL") + "  " + msg); if (!cond) failures++; };
 
 // Run against the demo account even if the developer has their own tokens in the environment.
-const env = { ...process.env, ECONOMIC_APP_SECRET_TOKEN: "demo", ECONOMIC_AGREEMENT_GRANT_TOKEN: "demo" };
+// The sample company as of a fixed day: it is made up as of today otherwise, and the answers below would move with
+// the date (CASHFLOOW_SAMPLE_DATE in mcp-server.js). Over 60 days its safety stocks cover 94.5 % against a 95.4 % target.
+const env = { ...process.env, ECONOMIC_APP_SECRET_TOKEN: "demo", ECONOMIC_AGREEMENT_GRANT_TOKEN: "demo", CASHFLOOW_SAMPLE_DATE: "2026-11-24" };
 const client = new Client({ name: "test", version: "1.0.0" });
 // SERVER=/path/to/mcp-server.js tests an installed copy (npm package or unpacked .mcpb) instead of this folder.
 const entry = process.env.SERVER || path.join(root, "mcp-server.js");
