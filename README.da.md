@@ -4,6 +4,8 @@
 
 <a href="https://mcprush.com/to/cashfloow-mcp?ref=badge"><img width="380" height="200" src="https://mcprush.com/badge/cashfloow-mcp/card.svg" alt="Cashfloow MCP server" /></a>
 
+[![Cashfloow MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/johanschnor/cashfloow/badges/card.svg)](https://glama.ai/mcp/servers/johanschnor/cashfloow)
+
 En gratis MCP-server, der giver Claude færdige analyser af en virksomheds likviditet, kunder, leverandører, salg og lager ud fra e-conomic. I stedet for rå regnskabsdata får Claude svar som *"Konferencecenteret er statistisk sikkert blevet 4 dage langsommere til at betale"* eller *"Bestil 40 kontorstole nu: 98 % risiko for udsolgt før næste levering"*.
 
 - **Gratis og åben:** MIT-licens. Ingen konto, ingen server, ingen betaling.
