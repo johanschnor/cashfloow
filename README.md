@@ -75,6 +75,19 @@ Every tool takes `source`: `"sample"` (default) or `"e-conomic"`. Ask Claude to 
 
 Your tokens give access to your accounts. Do not share them, and never commit `.env` (it is in `.gitignore`).
 
+## Privacy mode, built on poolicy
+
+When Cashfloow reads your accounts, the answers go to Claude, and so to the AI provider behind the Claude client you use. Customers and suppliers that are private persons are personal data under GDPR. Privacy mode keeps them out:
+
+- **Private persons become codes.** A customer or supplier with no CVR number, no company word in the name (ApS, A/S, Holding ...) and a person's name in it reaches Claude as `[[PERSON_1]]`. Companies keep their names, so the answers stay readable.
+- **Personal data in any text becomes codes too:** email, phone, CPR, card, IBAN and account numbers.
+- **The codes still work.** When Claude looks up `[[PERSON_1]]` with `customer`, Cashfloow turns it back into the real name on your computer. A code Claude makes up is refused.
+- **A local log** of every call in `~/.cashfloow/audit.jsonl`: when, which tool, which source and how many values were hidden, never the values. Each entry is chained to the one before with a SHA-256 hash, so a changed or deleted entry shows. Ask Claude *"Is privacy mode on, and what have you been shown?"* (the `privacy` tool).
+
+Turn it on with **Privacy mode** in the extension's settings, or `CASHFLOOW_PRIVACY=on`. `CASHFLOOW_AUDIT_LOG` sets another log file, or `off`. It is off by default, and then Cashfloow works exactly as before. In the sample company, Mette Kragh is a private customer, so you can try it without your own accounts.
+
+The redaction and the log come from [poolicy](https://github.com/johanschnor/poolicy) (`npm install poolicy`), a barrier between AI agents and sensitive data, with the same rules in Python and JavaScript. It is a heuristic for names: it would rather hide too much than too little, but check before you rely on it for a legal obligation.
+
 ## Language
 
 Set `CASHFLOOW_LANG=en` for English, or tick **English** in the extension's settings. Without it, Cashfloow answers in Danish. The choice changes tool names, descriptions, parameter names, field names in the answers, category values (e.g. demand pattern `smooth`), findings, assumptions and number formats (`DKK 12,500` instead of `12.500 kr.`). Amounts are always in DKK. Names of customers, suppliers and products are left as they are in the accounts. The dashboard follows the same setting.
@@ -98,6 +111,7 @@ All are read-only. Names in English, with the Danish name in brackets.
 | `inventory_overview` (`lageroverblik`) | Inventory value, ABC, demand patterns, dead stock, overstock and forecast accuracy |
 | `reorder` (`genbestilling`) | What to order now, and how much? Safety stock, reorder point and EOQ per product |
 | `product` (`vare`) | One product's sales, forecast, model errors and stock status |
+| `privacy` (`privatliv`) | Is privacy mode on, how many values were hidden, and the latest calls in the local log |
 | `freight_overview` (`fragtoverblik`) | Sample webshop: parcels on time, return rate, reviews and what delays cost |
 | `compare_carriers` (`sammenlign_fragtfirmaer`) | Sample webshop: carriers compared on precision, returns and real price per parcel |
 | `delay_effect` (`forsinkelsens_effekt`) | Sample webshop: do delays cause more returns and worse reviews? |
@@ -180,8 +194,10 @@ lib/inventory.js         Inventory management
 lib/stats.js             Statistics without external libraries
 lib/tools.js             The MCP tools
 lib/i18n.js, register.js Danish and English
+lib/privacy.js           Privacy mode and the local log (poolicy)
 lib/fragt/               Freight analysis on the sample webshop
 test/mcp.test.mjs        End-to-end test over stdio
+test/privacy.test.mjs    Privacy mode end to end
 manifest.json            Manifest for the Claude Desktop extension (.mcpb)
 scripts/build-mcpb.mjs   Builds the .mcpb file
 ```

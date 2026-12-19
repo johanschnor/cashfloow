@@ -33,7 +33,8 @@
       "env": {
         "ECONOMIC_APP_SECRET_TOKEN": "${user_config.app_secret_token}",
         "ECONOMIC_AGREEMENT_GRANT_TOKEN": "${user_config.agreement_grant_token}",
-        "CASHFLOOW_LANG": "${user_config.english}"
+        "CASHFLOOW_LANG": "${user_config.english}",
+        "CASHFLOOW_PRIVACY": "${user_config.privacy}"
       }
     }
   },
@@ -56,6 +57,13 @@
       "type": "boolean",
       "title": "English / Engelsk",
       "description": "Tools and answers in English. Off = Danish. / Værktøjer og svar på engelsk. Fra = dansk.",
+      "default": false,
+      "required": false
+    },
+    "privacy": {
+      "type": "boolean",
+      "title": "Privacy mode / Privat-tilstand",
+      "description": "Private customers' and suppliers' names, emails, phone, CPR and account numbers reach Claude as codes such as [[PERSON_1]], and every call is logged locally in ~/.cashfloow/audit.jsonl (counts only). Built on poolicy. / Privatpersoners navne og personoplysninger når Claude som koder, og hvert kald logges lokalt (kun antal).",
       "default": false,
       "required": false
     }

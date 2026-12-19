@@ -44,6 +44,13 @@
       "description": "Tools and answers in English. Off = Danish.",
       "default": false,
       "required": false
+    },
+    "privacy": {
+      "type": "boolean",
+      "title": "Privacy mode",
+      "description": "Private persons' names, emails, phone, CPR and account numbers reach Claude as codes such as [[PERSON_1]], and every call is logged locally in ~/.cashfloow/audit.jsonl (counts only). Built on poolicy.",
+      "default": false,
+      "required": false
     }
   }
 }

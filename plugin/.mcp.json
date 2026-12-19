@@ -5,7 +5,8 @@
     "env": {
       "ECONOMIC_APP_SECRET_TOKEN": "${user_config.app_secret_token}",
       "ECONOMIC_AGREEMENT_GRANT_TOKEN": "${user_config.agreement_grant_token}",
-      "CASHFLOOW_LANG": "${user_config.english}"
+      "CASHFLOOW_LANG": "${user_config.english}",
+      "CASHFLOOW_PRIVACY": "${user_config.privacy}"
     }
   }
 }
