@@ -16,6 +16,8 @@ A free, open-source [MCP](https://modelcontextprotocol.io) server that gives Cla
 
 Not affiliated with, endorsed by or developed by e-conomic or Visma.
 
+> **Help shape Cashfloow.** There is no telemetry, so I can't see who uses Cashfloow or what works for you. [Send me four short answers by mail](mailto:contact.offlist@gmail.com?subject=Cashfloow%20feedback&body=Hi%20Johan%2C%0A%0A1.%20What%20do%20you%20do%3F%20%28business%20owner%2C%20bookkeeper%2C%20accountant%2C%20developer%2C%20other%29%0A2.%20Which%20of%20Cashfloow%27s%20analyses%20do%20you%20use%20most%3F%0A3.%20What%20is%20missing%20or%20wrong%3F%0A4.%20Would%20you%20like%20to%20test%20new%20features%20before%20they%20are%20released%3F%20%28yes/no%29%0A) (contact.offlist@gmail.com), and say yes to question 4 if you want to test new features before they are released.
+
 ## Get started
 
 **Claude Desktop, easiest:** Download `cashfloow-<version>.mcpb` from [Releases](https://github.com/johanschnor/cashfloow/releases/latest) and double-click it (or Settings → Extensions → Advanced settings → Install Extension). Claude Desktop shows fields for your e-conomic tokens and an **English** checkbox. Leave the tokens empty to try with sample data. Nothing else to install.

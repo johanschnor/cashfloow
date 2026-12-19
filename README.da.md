@@ -15,6 +15,8 @@ En gratis MCP-server, der giver Claude færdige analyser af en virksomheds likvi
 
 Projektet er ikke tilknyttet, godkendt af eller udviklet af e-conomic eller Visma.
 
+> **Hjælp med at forme Cashfloow.** Der er ingen telemetri, så jeg kan ikke se, hvem der bruger Cashfloow, eller hvad der virker for dig. [Send mig fire korte svar på mail](mailto:contact.offlist@gmail.com?subject=Cashfloow%3A%20feedback&body=Hej%20Johan%0A%0A1.%20Hvad%20laver%20du%3F%20%28ejer%20af%20virksomhed%2C%20bogholder%2C%20revisor%2C%20udvikler%2C%20andet%29%0A2.%20Hvilke%20af%20Cashfloows%20analyser%20bruger%20du%20mest%3F%0A3.%20Hvad%20mangler%2C%20eller%20hvad%20virker%20ikke%3F%0A4.%20Vil%20du%20teste%20nye%20funktioner%2C%20f%C3%B8r%20de%20udkommer%3F%20%28ja/nej%29%0A) (contact.offlist@gmail.com), og svar ja til spørgsmål 4, hvis du vil teste nye funktioner, før de udkommer.
+
 ## Kom i gang
 
 **Claude Desktop, nemmest:** Hent `cashfloow-<version>.mcpb` under [Releases](https://github.com/johanschnor/cashfloow/releases/latest) og dobbeltklik på filen. Claude Desktop viser udvidelsen og felter til dine e-conomic-nøgler. Lad felterne stå tomme for at prøve med eksempeldata. Kræver ikke, at du installerer noget andet.
