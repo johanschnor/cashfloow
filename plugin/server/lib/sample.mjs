@@ -20,11 +20,13 @@ const CUSTOMERS = [
   ["Restaurant Torvet", 4, 0.6], ["Skolen ved Søen", -3, 0.8], ["Klinik Midtby", 0, 0.4],
   ["Møbelhuset Øst", 16, 1.6], ["Studio Lys & Rum", -2, 0.3], ["Byggefirmaet Kant", 6, 1.2],
   ["Kommunal Institution", -1, 1.1], ["Designbutikken", 1, 0.4], ["Feriecenter Klit", 5, 0.9],
-  ["Arkitektkontoret", -2, 0.5], ["Erhvervsparken", 1, 0.7], ["Café Hjørnet", 7, 0.2],
+  ["Mette Kragh", -2, 0.5], ["Erhvervsparken", 1, 0.7], ["Café Hjørnet", 7, 0.2],
   ["Sportshallen", -1, 0.5], ["Konferencecenteret", 4, 1.3],
 ];
 // Sales by calendar month, relative to an average month.
 const SEASON = [0.82, 0.9, 1.06, 1.12, 1.1, 1.0, 0.68, 0.92, 1.12, 1.18, 1.12, 0.98];
+// Private persons among the customers (the rest are companies).
+const PRIVATE = new Set(["Mette Kragh"]);
 // [name, base days late, size factor]; some customers drift slower over time:
 const DRIFT = { "Konferencecenteret": 1.1, "Kontorhuset Syd": 0.5, "Feriecenter Klit": 0.4, "Café Hjørnet": -0.25 };
 
@@ -44,8 +46,9 @@ export function loadSample(asOf = new Date()) {
   const start = end - 1095 * DAY;
   const driftFrom = end - 730 * DAY; // payment habits start drifting 24 months ago
 
-  const customers = CUSTOMERS.map(([name], i) => ({ number: i + 1, name, country: "Denmark" }));
-  const suppliers = SUPPLIERS.map(([name, country, currency], i) => ({ number: i + 1, name, country, currency }));
+  // isPerson: Mette Kragh is a private customer, so privacy mode (CASHFLOOW_PRIVACY=on) shows her as a code.
+  const customers = CUSTOMERS.map(([name], i) => ({ number: i + 1, name, country: "Denmark", isPerson: PRIVATE.has(name) }));
+  const suppliers = SUPPLIERS.map(([name, country, currency], i) => ({ number: i + 1, name, country, currency, isPerson: false }));
   const invoices = [];
   const entries = [];
 

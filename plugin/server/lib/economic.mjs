@@ -60,8 +60,10 @@ export async function loadFromEconomic(tokens) {
       remainder: i.remainderInBaseCurrency ?? i.remainder ?? 0,
       customer: i.customer?.customerNumber,
     })),
-    customers: customers.map((c) => ({ number: c.customerNumber, name: c.name, country: c.country })),
-    suppliers: suppliers.map((s) => ({ number: s.supplierNumber, name: s.name, country: s.country, currency: s.currency })),
+    // cvr: a company has one; privacy mode (lib/privacy.js) treats a customer without one, and without a company word
+    // in the name, as a possible private person.
+    customers: customers.map((c) => ({ number: c.customerNumber, name: c.name, country: c.country, cvr: c.corporateIdentificationNumber || null })),
+    suppliers: suppliers.map((s) => ({ number: s.supplierNumber, name: s.name, country: s.country, currency: s.currency, cvr: s.corporateIdentificationNumber || null })),
     entries: entries.map((e) => ({
       type: e.entryType,
       date: e.date,

@@ -87,6 +87,10 @@ const KEYS = {
   varer: "products", virksomhed: "company", vurdering: "assessment", værdi: "value", wape: "wape", wape_13_ugers_gennemsnit: "wape_13_week_average",
   wape_1_måned_frem: "wape_1_month_ahead", webshop: "webshop", ældste_forfaldne_dage: "oldest_overdue_days", økonomisk_ordrestørrelse: "economic_order_quantity",
   øvre_grænse: "upper_limit",
+  // privacy mode (privatliv)
+  privat_tilstand: "privacy_mode", sådan_slås_til: "how_to_turn_on", hvad_skjules: "what_is_hidden", personer_skjult: "persons_hidden",
+  skjult_efter_type: "hidden_by_kind", log: "log", fil: "file", poster: "entries", uændret: "unchanged", seneste_kald: "recent_calls",
+  tid: "time", værktøj: "tool", skjult: "hidden", bygget_på: "built_on",
   // demand patterns and months used as keys
   jævn: "smooth", svingende: "erratic", sporadisk: "intermittent", klumpet: "lumpy", "intet salg": "no sales",
   "jan.": "Jan", "feb.": "Feb", "mar.": "Mar", "apr.": "Apr", maj: "May", "jun.": "Jun", "jul.": "Jul", "aug.": "Aug", "sep.": "Sep",

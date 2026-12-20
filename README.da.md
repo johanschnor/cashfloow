@@ -71,6 +71,19 @@ npm install
 
 Hvert værktøj tager `kilde`: `"eksempel"` (standard) eller `"e-conomic"`. Bed Claude om at bruge e-conomic, når du vil have dine egne tal.
 
+## Privat-tilstand, bygget på poolicy
+
+Når Cashfloow læser dit regnskab, går svarene til Claude og dermed til AI-leverandøren bag den Claude-klient, du bruger. Kunder og leverandører, der er privatpersoner, er personoplysninger efter GDPR. Privat-tilstand holder dem ude:
+
+- **Privatpersoner bliver til koder.** En kunde eller leverandør uden CVR-nummer, uden firmabetegnelse i navnet (ApS, A/S, Holding ...) og med et personnavn i navnet når Claude som `[[PERSON_1]]`. Firmaer beholder deres navne, så svarene forbliver læselige.
+- **Personoplysninger i al tekst bliver også til koder:** mail, telefon, CPR, kort, IBAN og kontonumre.
+- **Koderne virker stadig.** Når Claude slår `[[PERSON_1]]` op med `kunde`, oversætter Cashfloow den tilbage til det rigtige navn på din computer. En kode, Claude selv finder på, afvises.
+- **En lokal log** over hvert kald i `~/.cashfloow/audit.jsonl`: hvornår, hvilket værktøj, hvilken kilde og hvor mange værdier der blev skjult, aldrig værdierne. Hver post er kædet til den forrige med en SHA-256-hash, så en ændret eller slettet post kan ses. Spørg Claude *"Er privat-tilstand slået til, og hvad har du fået vist?"* (værktøjet `privatliv`).
+
+Slå det til med **Privacy mode / Privat-tilstand** i udvidelsens indstillinger, eller `CASHFLOOW_PRIVACY=on`. `CASHFLOOW_AUDIT_LOG` vælger en anden logfil, eller `off`. Det er slået fra som standard, og så virker Cashfloow præcis som før. I eksempelvirksomheden er Mette Kragh privatkunde, så du kan prøve det uden dit eget regnskab.
+
+Redaktionen og loggen kommer fra [poolicy](https://github.com/johanschnor/poolicy) (`npm install poolicy`), en barriere mellem AI-agenter og følsomme data, med de samme regler i Python og JavaScript. Navnegenkendelsen er en heuristik: den skjuler hellere for meget end for lidt, men tjek selv, før du læner dig op ad den for en juridisk forpligtelse.
+
 ## Sprog
 
 Værktøjerne svarer på dansk som standard. Sæt `CASHFLOOW_LANG=en` (eller slå "English / Engelsk" til i udvidelsens indstillinger), så får værktøjerne engelske navne, parametre, feltnavne og fund, og beløb vises som `DKK 12,500`. Dashboardet følger samme indstilling. De engelske værktøjsnavne står i [README.md](README.md).
@@ -96,6 +109,7 @@ Alle er kun læsning.
 | `lageroverblik` | Lagerværdi, ABC, efterspørgselsmønstre, død beholdning, overlager og prognosernes træfsikkerhed |
 | `genbestilling` | Hvad skal bestilles nu, og hvor meget? Sikkerhedslager, genbestillingspunkt og EOQ pr. vare |
 | `vare` | Én vares salg, prognose, modelfejl og lagerstatus |
+| `privatliv` | Om privat-tilstand er slået til, hvor mange værdier der er skjult, og de seneste kald i den lokale log |
 | `fragtoverblik` | Eksempel-webshop: pakker til tiden, returrate, anmeldelser og hvad forsinkelser koster |
 | `sammenlign_fragtfirmaer` | Eksempel-webshop: fragtfirmaer sammenlignet på præcision, returneringer og reel pris pr. pakke |
 | `forsinkelsens_effekt` | Eksempel-webshop: giver forsinkelser flere returneringer og dårligere anmeldelser? |
@@ -178,8 +192,10 @@ lib/inventory.js         Lagerstyring
 lib/stats.js             Statistikfunktioner uden eksterne biblioteker
 lib/tools.js             MCP-værktøjerne
 lib/i18n.js, register.js Dansk og engelsk
+lib/privacy.js           Privat-tilstand og den lokale log (poolicy)
 lib/fragt/               Fragtanalyse på eksempel-webshoppen
 test/mcp.test.mjs        End-to-end test over stdio
+test/privacy.test.mjs    Privat-tilstand fra ende til anden
 manifest.json            Manifest til Claude Desktop-udvidelsen (.mcpb)
 scripts/build-mcpb.mjs   Bygger .mcpb-filen
 ```

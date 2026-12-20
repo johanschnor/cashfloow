@@ -30,7 +30,7 @@ async function ask(name, args = {}) {
 const { tools } = await client.listTools();
 const names = tools.map((t) => t.name);
 const expected = ["virksomhedsoverblik", "kunder_der_binder_penge", "kunde", "ubetalte_fakturaer", "betalingstid_pr_maaned", "leverandoerer",
-  "likviditetsprognose", "salgsprognose", "likviditetsrisiko", "afvigelser", "lageroverblik", "genbestilling", "vare",
+  "likviditetsprognose", "salgsprognose", "likviditetsrisiko", "afvigelser", "lageroverblik", "genbestilling", "vare", "privatliv",
   "fragtoverblik", "sammenlign_fragtfirmaer", "forsinkelsens_effekt", "fragt_statistik", "levering_hvor_og_hvornaar"];
 ok(expected.every((n) => names.includes(n)) && names.length === expected.length, `${names.length} værktøjer: ${names.join(", ")}`);
 ok(tools.every((t) => t.annotations?.readOnlyHint === true), "alle værktøjer er markeret som kun-læsning");
@@ -98,8 +98,8 @@ const askEn = async (name, args = {}) => {
 const enTools = (await en.listTools()).tools;
 const enNames = ["company_overview", "customers_tying_up_cash", "customer", "unpaid_invoices", "payment_time_by_month", "suppliers", "cash_forecast",
   "sales_forecast", "cash_risk", "anomalies", "inventory_overview", "reorder", "product", "freight_overview", "compare_carriers", "delay_effect",
-  "freight_statistics", "delivery_where_and_when"];
-ok(enNames.every((n) => enTools.some((t) => t.name === n)) && enTools.length === 18, "engelsk: 18 værktøjer med engelske navne");
+  "freight_statistics", "delivery_where_and_when", "privacy"];
+ok(enNames.every((n) => enTools.some((t) => t.name === n)) && enTools.length === 19, "engelsk: 19 værktøjer med engelske navne");
 ok(!badNames(enTools).length, `engelsk: værktøjs- og parameternavne er gyldige for Claudes API${badNames(enTools).length ? ": " + badNames(enTools).join(", ") : ""}`);
 ok(enTools.every((t) => !/[æøå]/i.test(t.description) && Object.keys(t.inputSchema.properties || {}).every((k) => !/[æøå]/.test(k))), "engelsk: beskrivelser og parametre uden danske bogstaver");
 // Every field name in every answer must be translated.
