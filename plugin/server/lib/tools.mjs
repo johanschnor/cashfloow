@@ -27,7 +27,7 @@ export const ECONOMIC_SOURCE = { id: "e-conomic", en: "e-conomic", name: "e-cono
   enDesc: "live accounting data (your own tokens, otherwise e-conomic's demo account with very little data)" };
 
 // privacy (optional): from createPrivacy() in lib/privacy.js; by default read from CASHFLOOW_PRIVACY and CASHFLOOW_AUDIT_LOG.
-export function createServer({ getAnalysis, getFragt, loadInventory, sources = [ECONOMIC_SOURCE], info = { name: "cashfloow", version: "1.1.5" }, privacy = createPrivacy() }) {
+export function createServer({ getAnalysis, getFragt, loadInventory, sources = [ECONOMIC_SOURCE], info = { name: "cashfloow", version: "1.2.0" }, privacy = createPrivacy() }) {
   // Privacy mode: the private persons in each analysis are registered before any tool answers with it.
   setPrivacy(privacy);
   const loadAnalysis = getAnalysis;
