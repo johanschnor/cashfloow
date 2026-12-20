@@ -60,5 +60,9 @@
   "homepage": "https://github.com/johanschnor/cashfloow#readme",
   "bugs": {
     "url": "https://github.com/johanschnor/cashfloow/issues"
+  },
+  "overrides": {
+    "tmp": "^0.2.7",
+    "zod": "$zod"
   }
 }
