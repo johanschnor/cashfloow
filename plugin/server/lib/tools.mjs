@@ -29,7 +29,7 @@ export const ECONOMIC_SOURCE = { id: "e-conomic", en: "e-conomic", name: "e-cono
 // privacy (optional): from createPrivacy() in lib/privacy.js; by default read from CASHFLOOW_PRIVACY and CASHFLOOW_AUDIT_LOG.
 // instructions (optional): { da, en }, added to the server instructions, for editions that need Claude to do more
 // (e.g. the Xero edition, where Claude loads the data from Xero's own connector first).
-export function createServer({ getAnalysis, getFragt, loadInventory, sources = [ECONOMIC_SOURCE], info = { name: "cashfloow", version: "1.2.0" }, privacy = createPrivacy(), instructions: extra }) {
+export function createServer({ getAnalysis, getFragt, loadInventory, sources = [ECONOMIC_SOURCE], info = { name: "cashfloow", version: "1.3.0" }, privacy = createPrivacy(), instructions: extra }) {
   // Privacy mode: the private persons in each analysis are registered before any tool answers with it.
   setPrivacy(privacy);
   const loadAnalysis = getAnalysis;
