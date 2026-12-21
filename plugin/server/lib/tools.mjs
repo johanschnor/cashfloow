@@ -8,12 +8,12 @@ import { cashRisk } from "./cashrisk.mjs";
 import { anomalies } from "./anomalies.mjs";
 import { inventoryAnalysis, inventoryOverview, reorderList, productDetail } from "./inventory.mjs";
 import { registerFragtTools } from "./fragt/tools.mjs";
-import { tr } from "./i18n.mjs";
+import { tr, setCurrency } from "./i18n.mjs";
 import { reg, json, enumValues, setPrivacy } from "./register.mjs";
 import { createPrivacy } from "./privacy.mjs";
 
 const readOnly = { readOnlyHint: true, openWorldHint: true };
-const header = (a) => ({ virksomhed: a.company, kilde: a.source, opgjort_pr: a.asOf, ...(a.asOfNote ? { bemærkning: a.asOfNote } : {}), beløb_i: "DKK" });
+const header = (a) => ({ virksomhed: a.company, kilde: a.source, opgjort_pr: a.asOf, ...(a.asOfNote ? { bemærkning: a.asOfNote } : {}), beløb_i: a.currency || "DKK" });
 
 // getAnalysis(kilde) returns the analysis for a data source ("eksempel", or an id from `sources`); each tool takes "kilde".
 // getFragt (optional): returns the freight analysis of the sample webshop; when given, the freight tools are added.
@@ -27,12 +27,15 @@ export const ECONOMIC_SOURCE = { id: "e-conomic", en: "e-conomic", name: "e-cono
   enDesc: "live accounting data (your own tokens, otherwise e-conomic's demo account with very little data)" };
 
 // privacy (optional): from createPrivacy() in lib/privacy.js; by default read from CASHFLOOW_PRIVACY and CASHFLOOW_AUDIT_LOG.
-export function createServer({ getAnalysis, getFragt, loadInventory, sources = [ECONOMIC_SOURCE], info = { name: "cashfloow", version: "1.2.0" }, privacy = createPrivacy() }) {
+// instructions (optional): { da, en }, added to the server instructions, for editions that need Claude to do more
+// (e.g. the Xero edition, where Claude loads the data from Xero's own connector first).
+export function createServer({ getAnalysis, getFragt, loadInventory, sources = [ECONOMIC_SOURCE], info = { name: "cashfloow", version: "1.2.0" }, privacy = createPrivacy(), instructions: extra }) {
   // Privacy mode: the private persons in each analysis are registered before any tool answers with it.
   setPrivacy(privacy);
   const loadAnalysis = getAnalysis;
   getAnalysis = async (kilde) => {
     const a = await loadAnalysis(kilde);
+    setCurrency(a.currency); // amounts in this answer are in this analysis' currency
     privacy.registerParties(a);
     return a;
   };
@@ -62,12 +65,13 @@ export function createServer({ getAnalysis, getFragt, loadInventory, sources = [
       "Skeln tydeligt mellem præcise tal og skøn: leverandoerer siger under metode, om leverandørbetalingerne er præcise eller parret først-ind-først-ud og dermed et skøn. " +
       `Brug kilde "eksempel" medmindre brugeren beder om ${systemsDa}.` +
       (getFragt ? " Fragtværktøjerne (fragtoverblik m.fl.) bruger en opdigtet eksempel-webshop og viser, hvilke spørgsmål fragtdata kan besvare." : ""),
-      `Cashfloow analyses a company's cash flow with customers and suppliers from the accounting system ${systemsEn} (amounts in DKK). ` +
+      `Cashfloow analyses a company's cash flow with customers and suppliers from the accounting system ${systemsEn} (amounts in the company's base currency, given as currency in each answer). ` +
       "Start with company_overview. Questions about liquidity, cash or \"will we run out of money\" are answered with cash_forecast; questions about risk, probability or how certain the forecast is, with cash_risk. Sales forecasts with sales_forecast, and anything that looks wrong or unusual with anomalies. Stock, products and purchasing are answered with inventory_overview, reorder and product. Answer with concrete names and amounts. " +
       "When a tool gives intervals, p-values or error metrics, state the uncertainty in plain language (e.g. \"with 80% probability between …\"), and do not claim a trend that the test calls uncertain. " +
       "Distinguish clearly between exact figures and estimates: suppliers says under method whether supplier payments are exact or matched first-in-first-out and therefore an estimate. " +
       `Use source "sample" unless the user asks for ${systemsEn}.` +
-      (getFragt ? " The freight tools (freight_overview etc.) use a made-up sample webshop and show which questions freight data can answer." : "")) + privacyNote,
+      (getFragt ? " The freight tools (freight_overview etc.) use a made-up sample webshop and show which questions freight data can answer." : "")) +
+      (extra ? " " + tr(extra.da, extra.en) : "") + privacyNote,
   });
 
   reg(server, ["virksomhedsoverblik", "company_overview"], {

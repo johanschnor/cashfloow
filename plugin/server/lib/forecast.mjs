@@ -12,7 +12,8 @@ const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 const sum = (xs, f = (x) => x) => xs.reduce((s, x) => s + f(x), 0);
 const avg = (xs) => (xs.length ? sum(xs) / xs.length : null);
 const round = (x) => Math.round(x);
-import { tr, kr, dayMonth as da } from "./i18n.mjs";
+import { tr, kr, isEn, dayMonth as da } from "./i18n.mjs";
+import { vatPeriods } from "./vat.mjs";
 
 // Danish quarterly VAT: Q1 → 1 June, Q2 → 1 September, Q3 → 1 December, Q4 → 1 March.
 function vatDeadlines(fromMs, toMs) {
@@ -87,13 +88,19 @@ export function forecast(data, analysis, { weeks = 13, minimum = 0 } = {}) {
         `Fixed costs (salaries, rent etc.) are estimated at ${kr(monthly)} a month from the last 3 months' other bank payments.`)
       : tr("Ingen faste udgifter fundet i bogføringen de seneste 3 måneder. Løn og husleje er derfor ikke med i prognosen.",
         "No fixed costs found in the bookkeeping for the last 3 months. Salaries and rent are therefore not in the forecast."));
+  } else if (!fixed.length) {
+    assumptions.push(data.fixedCostsNote || tr("Ingen faste udgifter ud over leverandørregningerne er med i prognosen.", "No fixed costs beyond the supplier bills are in the forecast."));
   } else {
-    assumptions.push(tr(`Faste udgifter: ${fixed.map((f) => `${f.name} ${kr(f.amount)}`).join(", ")} om måneden.`, `Fixed costs: ${fixed.map((f) => `${f.name} ${kr(f.amount)}`).join(", ")} a month.`));
+    assumptions.push(data.fixedCostsNote || tr(`Faste udgifter: ${fixed.map((f) => `${f.name} ${kr(f.amount)}`).join(", ")} om måneden.`, `Fixed costs: ${fixed.map((f) => `${f.name} ${kr(f.amount)}`).join(", ")} a month.`));
   }
 
   // ---------- VAT ----------
   const vatItems = [];
-  const deadlines = vatDeadlines(asOf, end);
+  const country = String(data.country || "DK").toUpperCase();
+  if (country !== "DK") {
+    otherVat({ data, country, asOf, end, supInvoices, assumptions, vatItems, sourceName });
+  }
+  const deadlines = country === "DK" ? vatDeadlines(asOf, end) : [];
   const vatAccounts = (data.accounts || []).filter((a) => (a.role ? a.role === "vat" : a.type === "status" && /moms/i.test(a.name)));
   deadlines.forEach((d, i) => {
     let amount;
@@ -117,7 +124,7 @@ export function forecast(data, analysis, { weeks = 13, minimum = 0 } = {}) {
     }
     if (amount > 0) vatItems.push({ date: d.due, amount, label: tr(`Moms ${d.quarter}`, `VAT ${d.quarter}`) });
   });
-  if (!deadlines.length) assumptions.push(tr("Ingen momsfrister i perioden (kvartalsvis afregning antaget).", "No VAT deadlines in the period (quarterly settlement assumed)."));
+  if (country === "DK" && !deadlines.length) assumptions.push(tr("Ingen momsfrister i perioden (kvartalsvis afregning antaget).", "No VAT deadlines in the period (quarterly settlement assumed)."));
 
   assumptions.push(tr(`Kunder: åbne fakturaer forventes betalt på forfaldsdagen + kundens egen gennemsnitlige forsinkelse. Nyt salg ${kr(weeklySales)} om ugen (snit for de seneste 12 uger), betalt efter ${Math.round(avgDaysToPay)} dage i snit.`,
     `Customers: open invoices are expected to be paid on the due date + the customer's own average delay. New sales ${kr(weeklySales)} a week (average of the last 12 weeks), paid after ${Math.round(avgDaysToPay)} days on average.`));
@@ -230,6 +237,49 @@ export function forecast(data, analysis, { weeks = 13, minimum = 0 } = {}) {
   // For lib/cashrisk.js: the deterministic cash events behind this forecast. Hidden from the JSON output.
   Object.defineProperty(result, "_model", { value: { start, asOf, end, weeks, minimum, events: events(), weeklySales, weeklyPurchases, avgDaysToPay, run } });
   return result;
+}
+
+// VAT outside Denmark: the rule in lib/vat.js gives the periods and due dates; the amount is the VAT on the
+// invoices dated in the period minus the VAT on the bills dated in it (data.invoices[].tax and the supplier
+// invoices' tax, both positive). A period that is not over yet is extended with the last 12 weeks' VAT run-rate.
+function otherVat({ data, country, asOf, end, supInvoices, assumptions, vatItems, sourceName }) {
+  const vp = vatPeriods(country, asOf + DAY, end, { periodEndMonth: data.vatPeriodEndMonth, en: isEn() });
+  if (!vp) {
+    assumptions.push(tr(`Cashfloow kender ikke momsreglerne i ${country}, så moms er ikke med i prognosen.`,
+      `Cashfloow does not know the VAT rules in ${country}, so VAT is not in the forecast.`));
+    return;
+  }
+  const hasTax = data.invoices.some((i) => Number.isFinite(i.tax)) || supInvoices.some((e) => Number.isFinite(e.tax));
+  if (!hasTax) {
+    assumptions.push(tr(`Fakturaerne fra ${sourceName} har ingen momsbeløb, så ${vp.name} er ikke med i prognosen.`,
+      `The invoices from ${sourceName} carry no tax amounts, so ${vp.name} is not in the forecast.`));
+    return;
+  }
+  const taxOf = (x) => (Number.isFinite(x.tax) ? Math.abs(x.tax) : 0);
+  const recent = (xs) => xs.filter((x) => t(x.date) > asOf - 84 * DAY && t(x.date) <= asOf);
+  const weeklyOut = sum(recent(data.invoices), taxOf) / 12;
+  const weeklyIn = sum(recent(supInvoices), taxOf) / 12;
+  assumptions.push(tr(`${vp.name}: ${vp.describe}${vp.canMove && !vp.movedCycle ? " Er virksomheden på en anden cyklus, så angiv den måned, en periode slutter." : ""}`,
+    `${vp.name}: ${vp.describe}${vp.canMove && !vp.movedCycle ? " If the company is on a different cycle, give the month a period ends." : ""}`));
+  if (!vp.periods.length) {
+    assumptions.push(tr(`Ingen ${vp.name}-frister i perioden.`, `No ${vp.name} deadlines in the period.`));
+    return;
+  }
+  for (const p of vp.periods) {
+    const inP = (x) => t(x.date) >= p.start && t(x.date) < p.end && t(x.date) <= asOf;
+    const outTax = sum(data.invoices.filter(inP), taxOf);
+    const inTax = sum(supInvoices.filter(inP), taxOf);
+    const futureWeeks = Math.max(0, (p.end - Math.max(asOf, p.start)) / (7 * DAY));
+    const amount = outTax - inTax + (weeklyOut - weeklyIn) * futureWeeks;
+    assumptions.push(amount > 0
+      ? tr(`${p.label} (betales ${da(p.due)}): ${kr(amount)}, moms på salg minus moms på køb i perioden${futureWeeks > 0 ? `, forlænget med de seneste 12 ugers niveau for de ${Math.round(futureWeeks)} uger, der mangler` : ""}.`,
+        `${p.label} (due ${da(p.due)}): ${kr(amount)}, tax on sales minus tax on purchases in the period${futureWeeks > 0 ? `, extended at the last 12 weeks' level for the ${Math.round(futureWeeks)} weeks still to come` : ""}.`)
+      : tr(`${p.label} (${da(p.due)}): købsmomsen er større end salgsmomsen (${kr(-amount)} til gode), som ikke er regnet med som indbetaling.`,
+        `${p.label} (${da(p.due)}): tax on purchases exceeds tax on sales (${kr(-amount)} refundable), which is not counted as money in.`));
+    if (amount > 0) vatItems.push({ date: p.due, amount, label: p.label });
+  }
+  assumptions.push(tr(`${vp.name} er regnet ud fra fakturadatoen (faktureringsprincippet). Bruger virksomheden kasseprincippet eller en fast sats, bliver beløbet et andet.`,
+    `${vp.name} is worked out from the invoice dates (accrual). If the company uses cash accounting or a flat rate scheme, the amount will differ.`));
 }
 
 function isoWeek(ms) {

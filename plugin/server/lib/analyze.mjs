@@ -2,7 +2,7 @@
 // Input: the shape returned by loadFromEconomic() / loadFromBilly() / loadSample(). All amounts in base currency.
 // Can be run as of an earlier date (asOfInput), which the backtests in lib/cashrisk.js use.
 import { ols } from "./stats.mjs";
-import { tr, kr, pct, num, list } from "./i18n.mjs";
+import { tr, kr, pct, num, list, setCurrency } from "./i18n.mjs";
 
 const DAY = 86400000;
 const t = (d) => Date.parse(d + "T00:00:00Z");
@@ -14,6 +14,7 @@ const monthKey = (d) => d.slice(0, 7);
 const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 export function analyze(data, asOfInput) {
+  setCurrency(data.currency);
   const allDates = [...data.invoices.map((i) => i.date), ...data.entries.map((e) => e.date)].filter(Boolean).sort();
   const lastDataDate = allDates[allDates.length - 1] || isoDay(Date.now());
   // If the data is old (e.g. the e-conomic demo account), analyse as of just after the data ends.
@@ -188,7 +189,8 @@ export function analyze(data, asOfInput) {
   }).sort((a, b) => b.spend12m - a.spend12m);
 
   const countryTotals = new Map();
-  for (const s of suppliers) countryTotals.set(s.country || "Ukendt", (countryTotals.get(s.country || "Ukendt") || 0) + s.spend12m);
+  const unknown = tr("Ukendt", "Unknown");
+  for (const s of suppliers) countryTotals.set(s.country || unknown, (countryTotals.get(s.country || unknown) || 0) + s.spend12m);
   const countries = [...countryTotals.entries()]
     .map(([country, spend]) => ({ country: niceCountry(country), spend: round(spend, 0), share: totalSpend ? round(spend / totalSpend, 3) : 0 }))
     .sort((a, b) => b.spend - a.spend);
@@ -238,6 +240,7 @@ export function analyze(data, asOfInput) {
   const result = {
     company: data.company,
     source: data.source,
+    currency: data.currency || "DKK",
     asOf,
     asOfNote,
     counts: { invoices: invoices.length, customers: data.customers.length, suppliers: data.suppliers.length, entries: data.entries.length },
@@ -260,7 +263,8 @@ export function analyze(data, asOfInput) {
       spend12m: round(totalSpend, 0),
       open: round(sum(suppliers, (s) => s.open), 0),
       top3Share: round(top3Spend, 3),
-      foreignShare: totalSpend ? round(sum(suppliers.filter((s) => !/^den/i.test(s.country)), (s) => s.spend12m) / totalSpend, 3) : 0,
+      // Suppliers outside the company's own country (data.homeCountry, default Denmark). Unknown country counts as home.
+      foreignShare: totalSpend ? round(sum(suppliers.filter((s) => isForeign(s.country, data.homeCountry)), (s) => s.spend12m) / totalSpend, 3) : 0,
       paidEarlyCount: early.length,
       paidLateCount: lateSup.length,
       paidCount: paidSup.length,
@@ -277,6 +281,13 @@ export function analyze(data, asOfInput) {
   // Invoice-level detail for the forecasts and tests; hidden so it is not sent to Claude.
   Object.defineProperty(result, "_invoices", { value: invoices });
   return result;
+}
+
+// True when a supplier's country is known and is not the company's own. homeCountry is a country name (default Denmark).
+export function isForeign(country, homeCountry = "Denmark") {
+  if (!country) return false;
+  const a = String(country).trim().toLowerCase(), b = String(homeCountry || "Denmark").trim().toLowerCase();
+  return !(a === b || a.slice(0, 3) === b.slice(0, 3));
 }
 
 const COUNTRY_DA = { denmark: "Danmark", germany: "Tyskland", sweden: "Sverige", lithuania: "Litauen", china: "Kina", belgium: "Belgien", norway: "Norge", poland: "Polen", netherlands: "Holland" };
