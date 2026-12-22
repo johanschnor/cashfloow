@@ -1,17 +1,18 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.johanschnor/cashfloow",
+  "title": "Cashfloow for e-conomic",
   "description": "Cash flow, receivables, sales and inventory analyses from e-conomic for Claude. English and Danish.",
   "repository": {
     "url": "https://github.com/johanschnor/cashfloow",
     "source": "github"
   },
-  "version": "1.3.0",
+  "version": "1.3.1",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "cashfloow",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "transport": {
         "type": "stdio"
       },

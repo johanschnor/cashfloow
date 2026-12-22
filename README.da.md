@@ -92,10 +92,12 @@ Dine tokens giver adgang til dit regnskab. Del dem ikke, og commit aldrig `.env`
 
 ## Andre regnskabsprogrammer og lande
 
-Analyserne afhænger ikke af e-conomic. To udgaver bruger samme kerne med andre regnskabsprogrammer:
+Analyserne afhænger ikke af e-conomic. Fire udgaver bruger samme kerne med andre regnskabsprogrammer:
 
 | Udgave | Regnskabsprogram | Pris |
 |---|---|---|
+| [Cashfloow til Dinero](https://github.com/johanschnor/cashfloow-dinero) | Dinero | Gratis, MIT |
+| [Cashfloow for Business Central](https://github.com/johanschnor/cashfloow-business-central) | Microsoft Dynamics 365 Business Central | Gratis, MIT |
 | [Cashfloow for Xero](https://github.com/johanschnor/cashfloow-xero) | Xero, læst med Xeros egen connector i Claude | Gratis, MIT |
 | [Cashfloow for Billy](https://johanschnor.github.io/cashfloow-billy/) | Billy | 15 kr. én gang |
 
@@ -193,7 +195,7 @@ Starter MCP-serveren over stdio som Claude gør, kalder alle værktøjer og tjek
 ## Hvad data kan og ikke kan
 
 - **Kundebetalinger** er bogført med fakturanummer. Betalingsdatoen pr. faktura er derfor præcis.
-- **Leverandørbetalinger** er ikke koblet til en bestemt faktura i e-conomic. De parres efter først-ind-først-ud pr. leverandør, så de er et skøn. Billy og Xero kobler hver betaling til sin regning, så dér er datoerne præcise.
+- **Leverandørbetalinger** er ikke koblet til en bestemt faktura i e-conomic. De parres efter først-ind-først-ud pr. leverandør, så de er et skøn. Udgaverne til Dinero, Business Central, Billy og Xero kobler hver betaling til sin regning, så dér er datoerne præcise.
 - **Leverandørfakturaer** har ingen varelinjer i e-conomic. Prisudvikling pr. vare kræver e-fakturaer (Peppol/NemHandel).
 - **Lager:** Beholdningen (`inventory` på varen) findes kun, når e-conomics lagermodul er slået til. Uden den giver lagerværktøjerne salgsmønstre og genbestillingspunkter, men kan ikke sige, hvad der skal bestilles. Leverandørers leveringstider findes ikke i e-conomic: standard er 14 dage, og Claude kan angive en anden. Fakturalinjer hentes én faktura ad gangen (de seneste 24 måneder, højst 3.000 fakturaer), og kun når et lagerværktøj bruges. Første kald kan derfor tage et minut for en stor virksomhed, derefter caches det i 30 minutter.
 

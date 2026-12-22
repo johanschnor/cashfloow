@@ -94,10 +94,12 @@ Set `CASHFLOOW_LANG=en` for English, or tick **English** in the extension's sett
 
 ## Other accounting systems and countries
 
-The analyses do not depend on e-conomic. Two editions use the same core with other accounting systems:
+The analyses do not depend on e-conomic. Four editions use the same core with other accounting systems:
 
 | Edition | Accounting system | Price |
 |---|---|---|
+| [Cashfloow for Dinero](https://github.com/johanschnor/cashfloow-dinero) | Dinero (Denmark) | Free, MIT |
+| [Cashfloow for Business Central](https://github.com/johanschnor/cashfloow-business-central) | Microsoft Dynamics 365 Business Central | Free, MIT |
 | [Cashfloow for Xero](https://github.com/johanschnor/cashfloow-xero) | Xero, read with Xero's own connector in Claude | Free, MIT |
 | [Cashfloow for Billy](https://johanschnor.github.io/cashfloow-billy/) | Billy (Denmark) | €2 once |
 
@@ -195,7 +197,7 @@ Starts the MCP server over stdio the way Claude does, calls every tool in both D
 ## What the data can and cannot tell
 
 - **Customer payments** are booked with the invoice number, so the payment date per invoice is exact.
-- **Supplier payments** are not linked to a specific invoice in e-conomic. They are matched first-in-first-out per supplier, so they are an estimate. Billy and Xero link each payment to its bill, so there the dates are exact.
+- **Supplier payments** are not linked to a specific invoice in e-conomic. They are matched first-in-first-out per supplier, so they are an estimate. The Dinero, Business Central, Billy and Xero editions link each payment to its bill, so there the dates are exact.
 - **Supplier invoices** have no product lines in e-conomic. Price trends per product need e-invoices (Peppol/NemHandel).
 - **Stock:** Stock levels (`inventory` on the product) only exist when e-conomic's inventory module is enabled. Without it, the inventory tools give sales patterns and reorder points but cannot say what to order. Supplier lead times are not in e-conomic: the default is 14 days and Claude can give another. Invoice lines are fetched one invoice at a time (the last 24 months, at most 3,000 invoices), and only when an inventory tool is used. The first call can therefore take a minute for a large company; after that it is cached for 30 minutes.
 
