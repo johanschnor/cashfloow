@@ -86,9 +86,42 @@ Redaktionen og loggen kommer fra [poolicy](https://github.com/johanschnor/poolic
 
 ## Sprog
 
-Værktøjerne svarer på dansk som standard. Sæt `CASHFLOOW_LANG=en` (eller slå "English / Engelsk" til i udvidelsens indstillinger), så får værktøjerne engelske navne, parametre, feltnavne og fund, og beløb vises som `DKK 12,500`. Dashboardet følger samme indstilling. De engelske værktøjsnavne står i [README.md](README.md).
+Værktøjerne svarer på dansk som standard. Sæt `CASHFLOOW_LANG=en` (eller slå "English / Engelsk" til i udvidelsens indstillinger), så får værktøjerne engelske navne, parametre, feltnavne og fund, og beløb vises som `DKK 12,500`. Beløbene er i virksomhedens valuta: DKK for e-conomic og eksempelvirksomheden, ellers `currency` i data (se [Andre regnskabsprogrammer og lande](#andre-regnskabsprogrammer-og-lande)). Dashboardet følger samme indstilling. De engelske værktøjsnavne står i [README.md](README.md).
 
 Dine tokens giver adgang til dit regnskab. Del dem ikke, og commit aldrig `.env` (den står i `.gitignore`).
+
+## Andre regnskabsprogrammer og lande
+
+Analyserne afhænger ikke af e-conomic. To udgaver bruger samme kerne med andre regnskabsprogrammer:
+
+| Udgave | Regnskabsprogram | Pris |
+|---|---|---|
+| [Cashfloow for Xero](https://github.com/johanschnor/cashfloow-xero) | Xero, læst med Xeros egen connector i Claude | Gratis, MIT |
+| [Cashfloow for Billy](https://johanschnor.github.io/cashfloow-billy/) | Billy | 15 kr. én gang |
+
+En udgave giver kernen samme dataform som `lib/sample.js` og `lib/economic.js`, med disse valgfri felter for virksomheder uden for Danmark:
+
+| Felt | Betydning | Standard |
+|---|---|---|
+| `currency` | ISO-kode for virksomhedens basisvaluta. Alle beløb skal være i den. Engelske svar viser £, €, A$, NZ$, US$ og C$, andre koder som `CHF 10`. | `DKK` |
+| `country` | ISO-landekode. Vælger momsreglen. | `DK` |
+| `vatPeriodEndMonth` | Måned (1–12), der slutter en momsperiode, til britiske forskudte perioder eller New Zealands kategori A. | Den almindelige cyklus |
+| `homeCountry` | Landenavn. Leverandører uden for det tæller som udenlandske. | `Denmark` |
+| `fixedCostsNote` | Siger, hvor de faste udgifter kommer fra, og vises i prognosens antagelser. | En note om de faste udgifter |
+| `supplierPaymentsLinked` | `true`, når hver leverandørbetaling har sin regning (`bill`), så betalingsdatoerne er præcise i stedet for først-ind-først-ud. | `false` |
+
+Moms uden for Danmark (`lib/vat.js`):
+
+| Land | Cyklus | Frist |
+|---|---|---|
+| Storbritannien (`GB` eller `UK`) | Kvartalsvis, forskudt med `vatPeriodEndMonth` | 1 måned og 7 dage efter perioden |
+| Australien (`AU`) | Kvartalsvis BAS | Den 28. i næste måned, oktober–december 28. februar |
+| New Zealand (`NZ`) | Hver anden måned, kategori B, eller A med `vatPeriodEndMonth` | Den 28., martsperioden 7. maj, novemberperioden 15. januar |
+| Irland (`IE`) | Hver anden måned | Den 23. i næste måned |
+
+Beløbet er moms af salg minus moms af køb i perioden (`tax` på fakturaer og leverandørfakturaer), og resten af perioden skønnes ud fra de seneste 12 uger. Det er periodiseret moms.
+
+`createServer` i `lib/tools.js` tager `sources` (de datakilder, parameteren `kilde` accepterer), `getAnalysis(kilde)` og `instructions` (`{ da, en }`, som lægges til serverens instruktioner).
 
 ## Værktøjer
 
@@ -132,7 +165,7 @@ npm run dashboard
 - **Kunder:** Åbne fakturaer forventes betalt på forfaldsdagen plus *den kundes* egen gennemsnitlige forsinkelse. Nyt salg følger snittet for de seneste 12 uger og betales efter den normale betalingstid.
 - **Leverandører:** Åbne fakturaer betales, som virksomheden plejer at betale den leverandør. Nye indkøb følger snittet for de seneste 12 uger.
 - **Løn og faste udgifter:** Et skøn ud fra de seneste 3 måneders øvrige bankudbetalinger. Eksempelvirksomheden har dem angivet direkte.
-- **Moms:** Kvartalsvis afregning (1. marts, 1. juni, 1. september og 1. december). Næste frist bruger saldoen på momskontiene, senere frister skønnes ud fra salg og danske indkøb.
+- **Moms:** Kvartalsvis afregning (1. marts, 1. juni, 1. september og 1. december). Næste frist bruger saldoen på momskontiene, senere frister skønnes ud fra salg og danske indkøb. For Storbritannien, Australien, New Zealand og Irland bruger prognosen i stedet de landes frister (se nedenfor). Andre lande får ingen moms med i prognosen, og antagelserne siger det.
 
 Alle antagelser returneres sammen med prognosen, så det altid er tydeligt, hvad der er skøn.
 
@@ -160,7 +193,7 @@ Starter MCP-serveren over stdio som Claude gør, kalder alle værktøjer og tjek
 ## Hvad data kan og ikke kan
 
 - **Kundebetalinger** er bogført med fakturanummer. Betalingsdatoen pr. faktura er derfor præcis.
-- **Leverandørbetalinger** er ikke koblet til en bestemt faktura i e-conomic. De parres efter først-ind-først-ud pr. leverandør, så de er et skøn.
+- **Leverandørbetalinger** er ikke koblet til en bestemt faktura i e-conomic. De parres efter først-ind-først-ud pr. leverandør, så de er et skøn. Billy og Xero kobler hver betaling til sin regning, så dér er datoerne præcise.
 - **Leverandørfakturaer** har ingen varelinjer i e-conomic. Prisudvikling pr. vare kræver e-fakturaer (Peppol/NemHandel).
 - **Lager:** Beholdningen (`inventory` på varen) findes kun, når e-conomics lagermodul er slået til. Uden den giver lagerværktøjerne salgsmønstre og genbestillingspunkter, men kan ikke sige, hvad der skal bestilles. Leverandørers leveringstider findes ikke i e-conomic: standard er 14 dage, og Claude kan angive en anden. Fakturalinjer hentes én faktura ad gangen (de seneste 24 måneder, højst 3.000 fakturaer), og kun når et lagerværktøj bruges. Første kald kan derfor tage et minut for en stor virksomhed, derefter caches det i 30 minutter.
 
@@ -190,12 +223,14 @@ lib/salesforecast.js     Salgsprognose
 lib/anomalies.js         Afvigelser
 lib/inventory.js         Lagerstyring
 lib/stats.js             Statistikfunktioner uden eksterne biblioteker
+lib/vat.js               Momsfrister for Storbritannien, Australien, New Zealand og Irland
 lib/tools.js             MCP-værktøjerne
 lib/i18n.js, register.js Dansk og engelsk
 lib/privacy.js           Privat-tilstand og den lokale log (poolicy)
 lib/fragt/               Fragtanalyse på eksempel-webshoppen
 test/mcp.test.mjs        End-to-end test over stdio
 test/privacy.test.mjs    Privat-tilstand fra ende til anden
+test/currency.test.mjs   Valutaformater og momsfrister uden for Danmark
 manifest.json            Manifest til Claude Desktop-udvidelsen (.mcpb)
 scripts/build-mcpb.mjs   Bygger .mcpb-filen
 ```

@@ -90,7 +90,40 @@ The redaction and the log come from [poolicy](https://github.com/johanschnor/poo
 
 ## Language
 
-Set `CASHFLOOW_LANG=en` for English, or tick **English** in the extension's settings. Without it, Cashfloow answers in Danish. The choice changes tool names, descriptions, parameter names, field names in the answers, category values (e.g. demand pattern `smooth`), findings, assumptions and number formats (`DKK 12,500` instead of `12.500 kr.`). Amounts are always in DKK. Names of customers, suppliers and products are left as they are in the accounts. The dashboard follows the same setting.
+Set `CASHFLOOW_LANG=en` for English, or tick **English** in the extension's settings. Without it, Cashfloow answers in Danish. The choice changes tool names, descriptions, parameter names, field names in the answers, category values (e.g. demand pattern `smooth`), findings, assumptions and number formats (`DKK 12,500` instead of `12.500 kr.`). Amounts are in the company's currency: DKK for e-conomic and the sample company, otherwise the `currency` in the data (see [Other accounting systems and countries](#other-accounting-systems-and-countries)). Names of customers, suppliers and products are left as they are in the accounts. The dashboard follows the same setting.
+
+## Other accounting systems and countries
+
+The analyses do not depend on e-conomic. Two editions use the same core with other accounting systems:
+
+| Edition | Accounting system | Price |
+|---|---|---|
+| [Cashfloow for Xero](https://github.com/johanschnor/cashfloow-xero) | Xero, read with Xero's own connector in Claude | Free, MIT |
+| [Cashfloow for Billy](https://johanschnor.github.io/cashfloow-billy/) | Billy (Denmark) | €2 once |
+
+An edition gives the core the same data shape as `lib/sample.js` and `lib/economic.js`, with these optional fields for companies outside Denmark:
+
+| Field | Meaning | Default |
+|---|---|---|
+| `currency` | ISO code of the company's base currency. All amounts must be in it. English answers show £, €, A$, NZ$, US$ and C$; other codes as `CHF 10`. | `DKK` |
+| `country` | ISO country code. Chooses the VAT rule. | `DK` |
+| `vatPeriodEndMonth` | Month (1–12) that ends a VAT period, for the UK stagger or New Zealand's category A. | The usual cycle |
+| `homeCountry` | Country name. Suppliers outside it count as foreign. | `Denmark` |
+| `fixedCostsNote` | Says where the fixed costs come from, shown in the forecast's assumptions. | A note on the fixed costs |
+| `supplierPaymentsLinked` | `true` when each supplier payment carries its bill (`bill`), so payment dates are exact instead of first-in-first-out. | `false` |
+
+VAT outside Denmark (`lib/vat.js`):
+
+| Country | Cycle | Due |
+|---|---|---|
+| United Kingdom (`GB` or `UK`) | Quarterly; staggers with `vatPeriodEndMonth` | 1 month and 7 days after the period |
+| Australia (`AU`) | Quarterly BAS | The 28th of the next month; October–December on 28 February |
+| New Zealand (`NZ`) | Two-monthly; category B, or A with `vatPeriodEndMonth` | The 28th; March period 7 May, November period 15 January |
+| Ireland (`IE`) | Two-monthly | The 23rd of the next month |
+
+The amount is the tax on sales minus the tax on purchases in the period (the `tax` on invoices and supplier invoices), with the rest of the period estimated from the last 12 weeks. That is the accrual basis.
+
+`createServer` in `lib/tools.js` takes `sources` (the data sources the `source` parameter accepts), `getAnalysis(source)` and `instructions` (`{ da, en }`, added to the server's instructions).
 
 ## Tools
 
@@ -134,7 +167,7 @@ Opens a local dashboard at http://localhost:4400 with the cash forecast, custome
 - **Customers:** Open invoices are expected to be paid on the due date plus *that customer's* own average delay. New sales follow the average of the last 12 weeks and are paid after the usual payment time.
 - **Suppliers:** Open invoices are paid the way the company usually pays that supplier. New purchases follow the average of the last 12 weeks.
 - **Salaries and fixed costs:** An estimate from the last 3 months' other bank payments. The sample company has them set directly.
-- **VAT:** Danish quarterly settlement (1 March, 1 June, 1 September and 1 December). The next deadline uses the balance of the VAT accounts; later deadlines are estimated from sales and Danish purchases.
+- **VAT:** Danish quarterly settlement (1 March, 1 June, 1 September and 1 December). The next deadline uses the balance of the VAT accounts; later deadlines are estimated from sales and Danish purchases. For the UK, Australia, New Zealand and Ireland the forecast uses those countries' deadlines instead (see below). Other countries get no VAT in the forecast, and the assumptions say so.
 
 All assumptions are returned with the forecast, so it is always clear what is an estimate.
 
@@ -162,7 +195,7 @@ Starts the MCP server over stdio the way Claude does, calls every tool in both D
 ## What the data can and cannot tell
 
 - **Customer payments** are booked with the invoice number, so the payment date per invoice is exact.
-- **Supplier payments** are not linked to a specific invoice in e-conomic. They are matched first-in-first-out per supplier, so they are an estimate.
+- **Supplier payments** are not linked to a specific invoice in e-conomic. They are matched first-in-first-out per supplier, so they are an estimate. Billy and Xero link each payment to its bill, so there the dates are exact.
 - **Supplier invoices** have no product lines in e-conomic. Price trends per product need e-invoices (Peppol/NemHandel).
 - **Stock:** Stock levels (`inventory` on the product) only exist when e-conomic's inventory module is enabled. Without it, the inventory tools give sales patterns and reorder points but cannot say what to order. Supplier lead times are not in e-conomic: the default is 14 days and Claude can give another. Invoice lines are fetched one invoice at a time (the last 24 months, at most 3,000 invoices), and only when an inventory tool is used. The first call can therefore take a minute for a large company; after that it is cached for 30 minutes.
 
@@ -192,12 +225,14 @@ lib/salesforecast.js     Sales forecast
 lib/anomalies.js         Anomalies
 lib/inventory.js         Inventory management
 lib/stats.js             Statistics without external libraries
+lib/vat.js               VAT deadlines for the UK, Australia, New Zealand and Ireland
 lib/tools.js             The MCP tools
 lib/i18n.js, register.js Danish and English
 lib/privacy.js           Privacy mode and the local log (poolicy)
 lib/fragt/               Freight analysis on the sample webshop
 test/mcp.test.mjs        End-to-end test over stdio
 test/privacy.test.mjs    Privacy mode end to end
+test/currency.test.mjs   Currency formats and VAT deadlines outside Denmark
 manifest.json            Manifest for the Claude Desktop extension (.mcpb)
 scripts/build-mcpb.mjs   Builds the .mcpb file
 ```
