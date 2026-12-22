@@ -1,4 +1,5 @@
-// Builds dist/cashfloow-<version>.mcpb, a one-file Claude Desktop extension.
+// Builds dist/cashfloow.mcpb, a one-file Claude Desktop extension. The name has no version, so the link
+// releases/latest/download/cashfloow.mcpb always gets the newest release.
 // Stages the runtime files with production dependencies only, fills in the version and the tool list
 // from the running server (so the manifest never drifts from the code), then validates and packs.
 //   npm run build:mcpb
@@ -35,7 +36,7 @@ manifest.version = pkg.version;
 manifest.tools = tools.map((t) => ({ name: t.name, description: t.description }));
 fs.writeFileSync(path.join(stage, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 
-const out = path.join(dist, `cashfloow-${pkg.version}.mcpb`);
+const out = path.join(dist, "cashfloow.mcpb");
 execFileSync(mcpb, ["validate", path.join(stage, "manifest.json")], { stdio: "inherit" });
 execFileSync(mcpb, ["pack", stage, out], { stdio: "inherit" });
 console.log(`\n${tools.length} værktøjer, ${out}`);

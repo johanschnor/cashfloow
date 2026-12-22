@@ -23,7 +23,7 @@ If not, help the user install it (Node.js 18 or later):
   ```
 
 - **Claude Code plugin:** `/plugin marketplace add johanschnor/cashfloow`, then `/plugin install cashfloow@cashfloow`.
-- **Claude Desktop:** download `cashfloow-<version>.mcpb` from the GitHub releases and double-click it.
+- **Claude Desktop:** download [`cashfloow.mcpb`](https://github.com/johanschnor/cashfloow/releases/latest/download/cashfloow.mcpb) (the newest release) and double-click it.
 
 Without tokens, everything works on a made-up sample company with 36 months of data, so the user can try it right away. For their own figures they need an e-conomic *AppSecretToken* and *AgreementGrantToken* (from https://www.e-conomic.com/developer), set as `ECONOMIC_APP_SECRET_TOKEN` and `ECONOMIC_AGREEMENT_GRANT_TOKEN`. The user enters the tokens themselves; never ask them to paste tokens into the chat, and never write them into a file that could be committed.
 

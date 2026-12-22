@@ -20,7 +20,7 @@ Not affiliated with, endorsed by or developed by e-conomic or Visma.
 
 ## Get started
 
-**Claude Desktop, easiest:** Download `cashfloow-<version>.mcpb` from [Releases](https://github.com/johanschnor/cashfloow/releases/latest) and double-click it (or Settings → Extensions → Advanced settings → Install Extension). Claude Desktop shows fields for your e-conomic tokens and an **English** checkbox. Leave the tokens empty to try with sample data. Nothing else to install.
+**Claude Desktop, easiest:** Download [`cashfloow.mcpb`](https://github.com/johanschnor/cashfloow/releases/latest/download/cashfloow.mcpb) (the newest release) and double-click it (or Settings → Extensions → Advanced settings → Install Extension). Claude Desktop shows fields for your e-conomic tokens and an **English** checkbox. Leave the tokens empty to try with sample data. Nothing else to install.
 
 **Claude Code and Cowork, as a plugin:** Needs Node.js 18 or later. Run these two commands; Claude asks for your e-conomic tokens and the English option.
 
@@ -205,11 +205,11 @@ For maintainers:
 
 ```bash
 npm test
-npm run build:mcpb        # dist/cashfloow-<version>.mcpb
+npm run build:mcpb        # dist/cashfloow.mcpb
 npm publish               # runs the tests first
 ```
 
-`build:mcpb` bundles the server with production dependencies, takes the tool list straight from the running server, validates the manifest and packs it. A tag like `v1.1.0` makes GitHub Actions build the `.mcpb` file and attach it to a release. The build script takes the version from `package.json`.
+`build:mcpb` bundles the server with production dependencies, takes the tool list straight from the running server, validates the manifest and packs it. A tag like `v1.1.0` makes GitHub Actions build the `.mcpb` file and attach it to a release. The file is always called `cashfloow.mcpb`, so https://github.com/johanschnor/cashfloow/releases/latest/download/cashfloow.mcpb gives the newest version. The build script takes the version from `package.json`.
 
 ## Structure
 

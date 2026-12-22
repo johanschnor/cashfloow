@@ -19,7 +19,7 @@ Projektet er ikke tilknyttet, godkendt af eller udviklet af e-conomic eller Vism
 
 ## Kom i gang
 
-**Claude Desktop, nemmest:** Hent `cashfloow-<version>.mcpb` under [Releases](https://github.com/johanschnor/cashfloow/releases/latest) og dobbeltklik på filen. Claude Desktop viser udvidelsen og felter til dine e-conomic-nøgler. Lad felterne stå tomme for at prøve med eksempeldata. Kræver ikke, at du installerer noget andet.
+**Claude Desktop, nemmest:** Hent [`cashfloow.mcpb`](https://github.com/johanschnor/cashfloow/releases/latest/download/cashfloow.mcpb) (den nyeste udgave) og dobbeltklik på filen. Claude Desktop viser udvidelsen og felter til dine e-conomic-nøgler. Lad felterne stå tomme for at prøve med eksempeldata. Kræver ikke, at du installerer noget andet.
 
 **Claude Code og Cowork, som plugin:** Kræver Node.js 18 eller nyere. Kør de to kommandoer; Claude spørger efter dine e-conomic-nøgler og valget af engelsk.
 
@@ -203,11 +203,11 @@ For vedligeholdere:
 
 ```bash
 npm test
-npm run build:mcpb        # dist/cashfloow-<version>.mcpb
+npm run build:mcpb        # dist/cashfloow.mcpb
 npm publish               # kører testene først
 ```
 
-`build:mcpb` samler serveren med produktionsafhængighederne, tager værktøjslisten direkte fra den kørende server, validerer manifestet og pakker. Et tag som `v1.0.1` får GitHub Actions til at bygge `.mcpb`-filen og lægge den på en release. Hold `version` i `package.json` og `manifest.json` ens; build-scriptet bruger versionen fra `package.json`.
+`build:mcpb` samler serveren med produktionsafhængighederne, tager værktøjslisten direkte fra den kørende server, validerer manifestet og pakker. Et tag som `v1.0.1` får GitHub Actions til at bygge `.mcpb`-filen og lægge den på en release. Filen hedder altid `cashfloow.mcpb`, så https://github.com/johanschnor/cashfloow/releases/latest/download/cashfloow.mcpb giver den nyeste udgave. Hold `version` i `package.json` og `manifest.json` ens; build-scriptet bruger versionen fra `package.json`.
 
 ## Struktur
 
