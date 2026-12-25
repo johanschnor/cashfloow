@@ -101,7 +101,7 @@ The analyses do not depend on e-conomic. Four editions use the same core with ot
 | [Cashfloow for Dinero](https://github.com/johanschnor/cashfloow-dinero) | Dinero (Denmark) | Free, MIT |
 | [Cashfloow for Business Central](https://github.com/johanschnor/cashfloow-business-central) | Microsoft Dynamics 365 Business Central | Free, MIT |
 | [Cashfloow for Xero](https://github.com/johanschnor/cashfloow-xero) | Xero, read with Xero's own connector in Claude | Free, MIT |
-| [Cashfloow for Billy](https://johanschnor.github.io/cashfloow-billy/) | Billy (Denmark) | No longer for sale |
+| [Cashfloow for Billy](https://github.com/johanschnor/cashfloow-billy-public) | Billy (Denmark) | Free, MIT |
 
 An edition gives the core the same data shape as `lib/sample.js` and `lib/economic.js`, with these optional fields for companies outside Denmark:
 

@@ -99,7 +99,7 @@ Analyserne afhænger ikke af e-conomic. Fire udgaver bruger samme kerne med andr
 | [Cashfloow til Dinero](https://github.com/johanschnor/cashfloow-dinero) | Dinero | Gratis, MIT |
 | [Cashfloow for Business Central](https://github.com/johanschnor/cashfloow-business-central) | Microsoft Dynamics 365 Business Central | Gratis, MIT |
 | [Cashfloow for Xero](https://github.com/johanschnor/cashfloow-xero) | Xero, læst med Xeros egen connector i Claude | Gratis, MIT |
-| [Cashfloow for Billy](https://johanschnor.github.io/cashfloow-billy/) | Billy | Sælges ikke længere |
+| [Cashfloow for Billy](https://github.com/johanschnor/cashfloow-billy-public) | Billy | Gratis, MIT |
 
 En udgave giver kernen samme dataform som `lib/sample.js` og `lib/economic.js`, med disse valgfri felter for virksomheder uden for Danmark:
 
